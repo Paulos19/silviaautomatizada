@@ -10,10 +10,14 @@ declare const globalThis: {
 
 // Garante que se novos modelos não existirem na instância em cache da memória, reinicializa
 const cached = globalThis.prismaGlobal;
-const hasWaitlist = cached && Boolean((cached as any).waitlistEntry);
+const hasLatestModels =
+  cached &&
+  Boolean((cached as any).waitlistEntry) &&
+  Boolean((cached as any).endOfYearCampaign) &&
+  Boolean((cached as any).endOfYearContact);
 
-const prisma = (!cached || !hasWaitlist) ? prismaClientSingleton() : cached;
+const prisma = (!cached || !hasLatestModels) ? prismaClientSingleton() : cached;
 
 export default prisma
 
-if (process.env.NODE_ENV !== "production") globalThis.prismaGlobal = prisma
+if (process.env.NODE_ENV !== "production") globalThis.prismaGlobal = prisma

@@ -27,8 +27,10 @@ import {
   AlertTriangle,
   Sun,
   Sunset,
-  UserX
+  UserX,
+  Gift
 } from "lucide-react";
+import EndOfYearDispatchPanel from "@/components/disparos/EndOfYearDispatchPanel";
 import {
   fetchUpcomingBookingsAction,
   dispatchSingleConfirmationAction,
@@ -44,6 +46,7 @@ import {
 import { toast } from "@/components/ui/sonner";
 
 export default function DisparosPage() {
+  const [activeTool, setActiveTool] = useState<"CONFIRMATIONS" | "END_OF_YEAR">("CONFIRMATIONS");
   const [isPending, startTransition] = useTransition();
   const [isLoading, setIsLoading] = useState(true);
   const [bookings, setBookings] = useState<UpcomingBookingItem[]>([]);
@@ -306,76 +309,131 @@ export default function DisparosPage() {
     <div className="min-h-screen bg-[#FBF9F4] text-[#1E1E1E] p-4 sm:p-6 lg:p-8 space-y-6">
 
       {/* Top Header */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-[#E8E2D6]">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#064E3B] text-white flex items-center justify-center shadow-md shadow-[#064E3B]/10">
-              <Send className="w-5 h-5" />
+      <div className="flex flex-col gap-4 pb-4 border-b border-[#E8E2D6]">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-[#064E3B] text-white flex items-center justify-center shadow-md shadow-[#064E3B]/10">
+                {activeTool === "END_OF_YEAR" ? (
+                  <Gift className="w-5 h-5" />
+                ) : (
+                  <Send className="w-5 h-5" />
+                )}
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-[#1E1E1E]">
+                  Central de Disparos
+                </h1>
+                <p className="text-xs text-[#6B7280]">
+                  {activeTool === "END_OF_YEAR"
+                    ? "Comunicados festivos de Fim de Ano em lotes inteligentes com variação por IA e contexto sincronizado na Silv.IA."
+                    : "Lembretes às 08h00 (48h e antecipações) e às 16h00 (24h com cancelamento automático e repasse à lista)."}
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#1E1E1E]">Central de Disparos</h1>
-              <p className="text-xs text-[#6B7280]">
-                Lembretes às <b>08h00</b> (48h e antecipações) e às <b>16h00</b> (24h com cancelamento automático e repasse à lista).
-              </p>
-            </div>
+          </div>
+
+          {/* Seletor de Ferramenta de Disparos */}
+          <div className="inline-flex items-center p-1 rounded-2xl bg-[#F3EFE6] border border-[#E8E2D6] self-start xl:self-auto">
+            <button
+              type="button"
+              onClick={() => setActiveTool("CONFIRMATIONS")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                activeTool === "CONFIRMATIONS"
+                  ? "bg-[#064E3B] text-white shadow-sm"
+                  : "text-[#374151] hover:text-[#1E1E1E]"
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Confirmações (48h / 24h)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTool("END_OF_YEAR")}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                activeTool === "END_OF_YEAR"
+                  ? "bg-[#064E3B] text-white shadow-sm"
+                  : "text-[#374151] hover:text-[#1E1E1E]"
+              }`}
+            >
+              <Gift className="w-3.5 h-3.5 text-amber-400" />
+              <span>Fim de Ano</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${
+                  activeTool === "END_OF_YEAR"
+                    ? "bg-amber-400/20 text-amber-200"
+                    : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                NOVO
+              </span>
+            </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            onClick={loadData}
-            disabled={isLoading || isPending}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E8E2D6] text-xs font-semibold text-[#374151] hover:bg-[#F3EFE6] transition-all shadow-sm active:scale-95 disabled:opacity-50"
-            title="Atualizar dados da Clinic API"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isPending ? "animate-spin text-[#064E3B]" : ""}`} />
-            <span>Atualizar</span>
-          </button>
+        {activeTool === "CONFIRMATIONS" && (
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={loadData}
+              disabled={isLoading || isPending}
+              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E8E2D6] text-xs font-semibold text-[#374151] hover:bg-[#F3EFE6] transition-all shadow-sm active:scale-95 disabled:opacity-50"
+              title="Atualizar dados da Clinic API"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isPending ? "animate-spin text-[#064E3B]" : ""}`} />
+              <span>Atualizar</span>
+            </button>
 
-          {/* Botão Rotina 08h00 */}
-          <button
-            onClick={handleRunMorningRoutine}
-            disabled={isExecutingRoutine !== null}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition-all shadow-sm active:scale-95 disabled:opacity-50"
-            title="Executar disparos das 08h00 (48h e antecipações de sexta-feira)"
-          >
-            <Sun className={`w-3.5 h-3.5 text-amber-600 ${isExecutingRoutine === "morning" ? "animate-spin" : ""}`} />
-            <span>Disparar 08:00 (Manhã)</span>
-          </button>
+            {/* Botão Rotina 08h00 */}
+            <button
+              onClick={handleRunMorningRoutine}
+              disabled={isExecutingRoutine !== null}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition-all shadow-sm active:scale-95 disabled:opacity-50"
+              title="Executar disparos das 08h00 (48h e antecipações de sexta-feira)"
+            >
+              <Sun className={`w-3.5 h-3.5 text-amber-600 ${isExecutingRoutine === "morning" ? "animate-spin" : ""}`} />
+              <span>Disparar 08:00 (Manhã)</span>
+            </button>
 
-          {/* Botão Rotina 16h00 */}
-          <button
-            onClick={handleRunAfternoonRoutine}
-            disabled={isExecutingRoutine !== null}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-semibold hover:bg-indigo-100 transition-all shadow-sm active:scale-95 disabled:opacity-50"
-            title="Executar disparos das 16h00 (24h antes: 2º aviso urgente ou lembrete passivo)"
-          >
-            <Sunset className={`w-3.5 h-3.5 text-indigo-600 ${isExecutingRoutine === "afternoon" ? "animate-spin" : ""}`} />
-            <span>Disparar 16:00 (Tarde)</span>
-          </button>
+            {/* Botão Rotina 16h00 */}
+            <button
+              onClick={handleRunAfternoonRoutine}
+              disabled={isExecutingRoutine !== null}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-semibold hover:bg-indigo-100 transition-all shadow-sm active:scale-95 disabled:opacity-50"
+              title="Executar disparos das 16h00 (24h antes: 2º aviso urgente ou lembrete passivo)"
+            >
+              <Sunset className={`w-3.5 h-3.5 text-indigo-600 ${isExecutingRoutine === "afternoon" ? "animate-spin" : ""}`} />
+              <span>Disparar 16:00 (Tarde)</span>
+            </button>
 
-          {/* Botão Cancelamento por Inação & Repasse */}
-          <button
-            onClick={handleRunCancellations}
-            disabled={isExecutingRoutine !== null}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold hover:bg-rose-100 transition-all shadow-sm active:scale-95 disabled:opacity-50"
-            title="Cancelar consultas não confirmadas de hoje e ofertar vagas à lista de espera"
-          >
-            <UserX className={`w-3.5 h-3.5 text-rose-600 ${isExecutingRoutine === "cancellations" ? "animate-spin" : ""}`} />
-            <span>Cancelar & Encaixar Lista</span>
-          </button>
+            {/* Botão Cancelamento por Inação & Repasse */}
+            <button
+              onClick={handleRunCancellations}
+              disabled={isExecutingRoutine !== null}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold hover:bg-rose-100 transition-all shadow-sm active:scale-95 disabled:opacity-50"
+              title="Cancelar consultas não confirmadas de hoje e ofertar vagas à lista de espera"
+            >
+              <UserX className={`w-3.5 h-3.5 text-rose-600 ${isExecutingRoutine === "cancellations" ? "animate-spin" : ""}`} />
+              <span>Cancelar & Encaixar Lista</span>
+            </button>
 
-          {/* Botão Disparar Pendentes do Filtro */}
-          <button
-            onClick={handleBatchDispatch}
-            disabled={isLoading || isPending || summary.pendingDispatch === 0}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#064E3B] text-white text-xs font-semibold hover:bg-[#064E3B]/90 transition-all shadow-md shadow-[#064E3B]/20 active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
-            <span>Disparar Filtro ({summary.pendingDispatch})</span>
-          </button>
-        </div>
+            {/* Botão Disparar Pendentes do Filtro */}
+            <button
+              onClick={handleBatchDispatch}
+              disabled={isLoading || isPending || summary.pendingDispatch === 0}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#064E3B] text-white text-xs font-semibold hover:bg-[#064E3B]/90 transition-all shadow-md shadow-[#064E3B]/20 active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
+              <span>Disparar Filtro ({summary.pendingDispatch})</span>
+            </button>
+          </div>
+        )}
       </div>
+
+      {activeTool === "END_OF_YEAR" ? (
+        <EndOfYearDispatchPanel />
+      ) : (
+        <>
 
       {/* Bento Grid de Métricas Operacionais */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
@@ -873,6 +931,8 @@ export default function DisparosPage() {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

@@ -32,6 +32,12 @@ import {
   runMorningConfirmationDispatchAction,
   runAfternoonConfirmationDispatchAction,
 } from "@/actions/confirmation.actions";
+import {
+  getOrCreateEndOfYearCampaignAction,
+  claimEndOfYearBatchAction,
+  updateEndOfYearContactResultAction,
+  getEndOfYearContextForSilviaAction,
+} from "@/actions/end-of-year.actions";
 
 // Validação de segurança: Só o n8n pode chamar essa rota
 function verifyN8nAuth(request: Request) {
@@ -227,6 +233,25 @@ export async function POST(request: Request) {
 
       case "QUERY_DATABASE_ADMIN":
         return NextResponse.json(await queryDatabaseAdminAction(payload || {}));
+
+      // --- DISPAROS DE FIM DE ANO (CAMPANHA EM LOTES + CONTEXTO SILVIA) ---
+      case "GET_EOY_CAMPAIGN":
+        return NextResponse.json(await getOrCreateEndOfYearCampaignAction());
+
+      case "CLAIM_EOY_BATCH":
+        return NextResponse.json(
+          await claimEndOfYearBatchAction(
+            payload?.limit || 40,
+            payload?.batchId,
+            payload?.specificIds
+          )
+        );
+
+      case "UPDATE_EOY_CONTACT_RESULT":
+        return NextResponse.json(await updateEndOfYearContactResultAction(payload || {}));
+
+      case "GET_EOY_CONTEXT":
+        return NextResponse.json(await getEndOfYearContextForSilviaAction(payload?.phone));
 
       default:
         return NextResponse.json({ success: false, error: `Action '${action}' not supported.` }, { status: 400 });
