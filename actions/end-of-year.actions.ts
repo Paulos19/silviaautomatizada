@@ -9,15 +9,22 @@ const ORCHESTRATOR_API_URL = (
   ""
 ).replace(/\/+$/, "");
 
-const DEFAULT_EOY_TEMPLATE = `Olá, {nome}! Tudo bem?
+const DEFAULT_EOY_TEMPLATE = `Olá, {nome}! Tudo bem? 😊
 
-Aqui é a Silv.IA, do consultório do Dr. Marco Antonio (Hospital Otorrinos Curitiba).
+Com a chegada das festas de fim de ano, queremos compartilhar algumas informações importantes para que você possa se organizar com tranquilidade.
 
-Com a chegada das festas de fim de ano, estamos passando para avisar com antecedência sobre o nosso funcionamento e os pedidos de receitas médicas nesta reta final do ano.
+🎄 Recesso de fim de ano
+Nosso consultório estará em recesso de 30/12 a 10/01, com retorno dos atendimentos em 11/01.
 
-Se você precisar renovar alguma receita de uso contínuo ou organizar seu atendimento antes do recesso, recomendamos solicitar com antecedência por aqui mesmo no WhatsApp, lembrando que o prazo de avaliação é de até 48 horas úteis.
+💊 Renovação de receitas
+Se você utiliza medicação contínua e precisa renovar sua receita, pedimos que faça a solicitação com antecedência, por este WhatsApp. Lembramos que o prazo para emissão é de até 48 horas úteis. A data limite para solicitação de receitas é dia 23/12/26.
 
-Qualquer dúvida sobre receitas ou horários de atendimento neste fim de ano, pode responder por aqui que te ajudo!`;
+✨ Aproveitamos para desejar a você e à sua família um Feliz Natal e um Ano Novo repleto de saúde, paz e boas realizações!
+
+Agradecemos pela confiança ao longo deste ano e esperamos continuar cuidando de você em 2027.
+
+Com carinho,
+Dr. Marco Teixeira e equipe. ❤️`;
 
 export interface EndOfYearCampaignDTO {
   id: string;
@@ -206,41 +213,65 @@ async function generateVariationFallback(
 
   const firstName = toTitleCase(patientName || "Paciente").split(" ")[0] || "Paciente";
   const openings = [
-    `Comece com "Oi, ${firstName}! Tudo bem?" apresentando-se como Silv.IA do consultório do Dr. Marco Antonio.`,
-    `Comece com "Olá, ${firstName}! Espero que esteja tudo bem por aí." seguido da identificação do consultório do Dr. Marco.`,
-    `Comece com "${firstName}, tudo bem?" mencionando que é a Silv.IA do consultório do Dr. Marco Antonio.`,
-    `Comece de forma acolhedora com "Olá, ${firstName}!" em nome do consultório do Dr. Marco.`,
+    `Olá, ${firstName}! Tudo bem? 😊`,
+    `Oi, ${firstName}! Tudo bem por aí? 😊`,
+    `Olá, ${firstName}! Espero que esteja tudo bem com você! 😊`,
+    `Oi, ${firstName}! Como você está? 😊`,
+    `Olá, ${firstName}! Tudo certo por aí? 😊`,
   ];
-  const structures = [
-    "Organize em 2 parágrafos curtos: primeiro o funcionamento/recesso e depois as receitas.",
-    "Comece orientando sobre a renovação antecipada de receitas e depois detalhe o funcionamento de fim de ano.",
-    "Escreva em 3 blocos breves separados por linha em branco, fáceis de ler no WhatsApp.",
-    "Deseje uma ótima reta final de ano antes de passar os avisos.",
+  const intros = [
+    "Com a chegada das festas de fim de ano, queremos compartilhar algumas informações importantes para que você possa se organizar com tranquilidade.",
+    "Como o fim de ano está chegando, passamos por aqui para deixar algumas orientações importantes para a sua organização.",
+    "Nessa reta final do ano, preparamos um resumo rápido de informações importantes para você se programar com calma.",
+    "Com a aproximação das datas festivas, gostaríamos de avisar com antecedência sobre o nosso funcionamento neste fim de ano.",
+  ];
+  const orders = [
+    "Coloque primeiro o bloco de Recesso / Funcionamento (com emoji 🎄 ou 📅) e depois o bloco de Renovação de Receitas (com emoji 💊).",
+    "Coloque primeiro o bloco de Renovação de Receitas (com emoji 💊) e depois o bloco de Recesso / Funcionamento (com emoji 🎄 ou 📅).",
+    "Use títulos bem curtos com emoji na linha de cima de cada bloco temático (ex: '🎄 Recesso de fim de ano' e '💊 Renovação de receitas') seguidos de um parágrafo curto logo abaixo.",
+    "Use títulos sutis com emoji na linha de cima de cada bloco (ex: '📅 Funcionamento de fim de ano' e '💊 Pedidos de receitas') com texto leve e acolhedor logo abaixo.",
+  ];
+  const wishes = [
+    "Use ✨ para desejar um Feliz Natal e um Ano Novo repleto de saúde, paz e boas realizações, seguido de um breve agradecimento pela confiança ao longo do ano.",
+    "Use 🌟 para desejar boas festas e muita saúde para o paciente e sua família, agradecendo pela confiança e reforçando o cuidado no próximo ano.",
+    "Use ✨ para transmitir votos acolhedores de boas festas e um excelente novo ano, agradecendo pela parceria durante todo este ano.",
   ];
   const closings = [
-    "Finalize avisando que qualquer dúvida é só responder ali mesmo.",
-    "Finalize colocando-se à disposição para ajudar a adiantar a receita se precisar.",
-    "Finalize desejando boas festas e dizendo que estamos por aqui.",
+    "Com carinho,\nDr. Marco Teixeira e equipe. ❤️",
+    "Um grande abraço,\nDr. Marco Teixeira e equipe. ❤️",
+    "Com todo carinho,\nEquipe Dr. Marco Teixeira. ❤️",
+    "Atenciosamente,\nDr. Marco Teixeira e equipe. 🤍",
   ];
   const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
   const systemPrompt =
-    "Você é a Silv.IA, secretária do consultório do Dr. Marco Antonio (Hospital Otorrinos Curitiba). " +
-    "Reescreva a mensagem abaixo criando uma redação ÚNICA, natural e humana em português do Brasil para o paciente indicado, " +
-    "evitando repetição de estrutura para não parecer disparo automático em massa (anti-spam Meta/WhatsApp).\n" +
-    "REGRAS OBRIGATÓRIAS:\n" +
-    "1) Mantenha 100% das informações factuais intactas (datas, horários, prazos de receitas, regras de atendimento, links).\n" +
-    "2) NÃO invente nenhuma data, número ou informação que não esteja no texto original ou no contexto.\n" +
-    `3) ABERTURA: ${pick(openings)}\n` +
-    `4) ESTRUTURA: ${pick(structures)}\n` +
-    `5) FECHAMENTO: ${pick(closings)}\n` +
-    "6) Escreva em tom acolhedor e natural de WhatsApp, sem markdown (** ou ###) e no máximo 1 emoji sutil.\n" +
-    "7) Retorne APENAS o texto final da mensagem pronta para envio.";
+    "Você é a Silv.IA, do consultório do Dr. Marco Teixeira (Hospital Otorrinos Curitiba). " +
+    "Reescreva o comunicado de Fim de Ano abaixo criando uma mensagem ÚNICA, acolhedora e bem organizada em pequenos blocos para este paciente, " +
+    "variando o vocabulário, frases e fluidez para que a Meta/WhatsApp não classifique como disparo automático repetitivo.\n\n" +
+    "ESTILO VISUAL OBRIGATÓRIO (SEMPRE EM PEQUENOS BLOCOS SEPARADOS POR LINHA EM BRANCO):\n" +
+    "- Bloco 1: Saudação simpática com o primeiro nome.\n" +
+    "- Bloco 2: Uma frase acolhedora de introdução sobre a organização de fim de ano.\n" +
+    "- Blocos Temáticos (ex: Recesso/Atendimentos e Renovação de Receitas): cada assunto em seu próprio bloquinho, " +
+    "com um título curto + emoji sutil na primeira linha (ex: '🎄 Recesso de fim de ano' / '💊 Renovação de receitas') " +
+    "e o texto explicativo curto logo abaixo (sem linha em branco entre título e texto do mesmo bloco, e COM linha em branco entre blocos).\n" +
+    "- Bloco de Votos + Gratidão: parágrafo curto e carinhoso de boas festas (com ✨ ou 🌟) e agradecimento pela confiança.\n" +
+    "- Assinatura final em 2 linhas.\n\n" +
+    "DIRETRIZES PARA ESTA VARIAÇÃO:\n" +
+    `1) Abertura inspirada em: "${pick(openings)}"\n` +
+    `2) Ideia de introdução (reescreva naturalmente): "${pick(intros)}"\n` +
+    `3) Organização dos blocos: ${pick(orders)}\n` +
+    `4) Votos e agradecimento: ${pick(wishes)}\n` +
+    `5) Assinatura final: "${pick(closings)}"\n\n` +
+    "REGRAS INEGOCIÁVEIS:\n" +
+    "- Preserve 100% de TODAS as informações factuais do template base e do contexto (datas exatas, horários, prazos de receitas, data limite, regras, links).\n" +
+    "- NUNCA invente nenhuma data, prazo ou número que não esteja informado no template base ou no contexto.\n" +
+    "- PROIBIDO usar markdown (**negrito**, ###, ou listas com traço/asterisco). Use apenas texto limpo, quebras de linha e emojis sutis.\n" +
+    "- Retorne APENAS o texto final pronto para envio no WhatsApp, sem aspas nem comentários.";
 
   const userPrompt =
     `Nome do paciente: ${firstName}\n` +
     (aiContext.trim() ? `Contexto adicional do consultório: ${aiContext.trim()}\n` : "") +
-    `\nMensagem original:\n${baseText}`;
+    `\nTemplate base escrito pela Ana:\n${baseText}`;
 
   try {
     const isReasoningModel =
@@ -259,10 +290,10 @@ async function generateVariationFallback(
 
     if (isReasoningModel) {
       body.reasoning_effort = "none";
-      body.max_completion_tokens = 600;
+      body.max_completion_tokens = 900;
     } else {
       body.temperature = 0.85;
-      body.max_tokens = 600;
+      body.max_tokens = 900;
     }
 
     const resp = await fetch(`${baseUrl}/chat/completions`, {
